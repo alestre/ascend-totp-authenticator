@@ -402,100 +402,6 @@ body {
 .burger-nav--tools-open .burger-nav-main-links { display: none; }
 
 /* ========================================
-   Language Switcher
-   ======================================== */
-
-.lang-switch { position: relative; }
-
-.lang-toggle {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    height: 34px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0 0.45rem;
-    font-size: 1.1rem;
-    line-height: 1;
-    transition: var(--transition);
-}
-
-.lang-toggle:hover { border-color: var(--text-muted); }
-
-.lang-chevron {
-    width: 11px;
-    height: 11px;
-    color: var(--text-muted);
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-}
-
-.lang-toggle[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
-
-.lang-flag-link {
-    text-decoration: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-}
-
-.lang-nav {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 0;
-    background: var(--bg-nav);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    min-width: 140px;
-    max-height: 70vh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    z-index: 200;
-}
-
-.lang-nav[hidden] { display: none !important; }
-
-.lang-nav--2col {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    min-width: 300px;
-}
-
-.lang-nav--3col {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    min-width: 420px;
-    max-height: none;
-}
-
-.lang-nav-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    text-decoration: none;
-    transition: var(--transition);
-    white-space: nowrap;
-}
-
-a.lang-nav-item:hover {
-    background: var(--accent-muted);
-    color: var(--text-primary);
-}
-
-.lang-nav-item--active {
-    color: var(--logo-teal);
-    font-weight: 600;
-    cursor: default;
-}
-
-/* ========================================
    Donate Section
    ======================================== */
 
@@ -874,28 +780,6 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
 .addr-copy-btn:hover { color: var(--text-primary); }
 
 /* ========================================
-   Trust Badge Download Link (shared across tools)
-   ======================================== */
-
-.trust-download {
-    color: var(--accent);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    padding: 0.2rem 0.6rem;
-    border: 1px solid var(--accent);
-    border-radius: var(--radius-sm);
-    transition: var(--transition);
-    margin-left: auto;
-}
-
-.trust-download:hover {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
-/* ========================================
    Utility
    ======================================== */
 
@@ -942,15 +826,6 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
     margin-bottom: 1.5rem;
     flex-wrap: wrap;
 }
-.trust-download {
-    margin-left: auto;
-    font-size: .8rem;
-    color: var(--accent, #1a8a6e);
-    text-decoration: none;
-    white-space: nowrap;
-}
-.trust-download:hover { text-decoration: underline; }
-
 /* ── Screens (full-width centered cards) ───────────────────────────────────── */
 .tp-screen {
     display: flex;
@@ -1505,7 +1380,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
         </div>
     </noscript>
 
-    <div class="tp-wrap" id="tp-wrap" data-i18n="{&quot;warning_title&quot;:&quot;Security Notice&quot;,&quot;warning_body&quot;:&quot;This tool stores TOTP secrets in your browser's IndexedDB - a local database that persists between sessions. All secrets are encrypted with AES-256-GCM using a master password you set. The password is never stored; only a cryptographic verifier is kept. For maximum security, download the offline version and run it from your local filesystem - no server involved at all. Set a master password below to continue.&quot;,&quot;warning_cancel&quot;:&quot;Cancel&quot;,&quot;warning_download&quot;:&quot;&#8681; Download offline version&quot;,&quot;warning_accept&quot;:&quot;Accept &amp; continue&quot;,&quot;warning_pw_label&quot;:&quot;Set master password&quot;,&quot;warning_pw_confirm&quot;:&quot;Confirm master password&quot;,&quot;setup_title&quot;:&quot;Create your vault&quot;,&quot;setup_pw_label&quot;:&quot;Master password&quot;,&quot;setup_pw_confirm_label&quot;:&quot;Confirm password&quot;,&quot;setup_pw_mismatch&quot;:&quot;Passwords do not match.&quot;,&quot;setup_btn&quot;:&quot;Create vault&quot;,&quot;lock_title&quot;:&quot;Unlock vault&quot;,&quot;lock_placeholder&quot;:&quot;Master password&quot;,&quot;lock_btn&quot;:&quot;Unlock&quot;,&quot;lock_error&quot;:&quot;Wrong password. Please try again.&quot;,&quot;btn_add&quot;:&quot;+ Add account&quot;,&quot;btn_settings&quot;:&quot;Settings&quot;,&quot;btn_export&quot;:&quot;Export&quot;,&quot;btn_import&quot;:&quot;Import&quot;,&quot;empty_hint&quot;:&quot;No accounts yet. Click \&quot;+ Add account\&quot; to get started.&quot;,&quot;add_title&quot;:&quot;Add account&quot;,&quot;add_tab_qr&quot;:&quot;QR code&quot;,&quot;add_tab_manual&quot;:&quot;Manual entry&quot;,&quot;add_qr_drop&quot;:&quot;Drop QR image here or click to select&quot;,&quot;add_qr_unsupported&quot;:&quot;QR scanning is not supported in this browser. Please use manual entry.&quot;,&quot;field_issuer&quot;:&quot;Service name&quot;,&quot;field_account&quot;:&quot;Account / email&quot;,&quot;field_url&quot;:&quot;Service URL (optional)&quot;,&quot;field_secret&quot;:&quot;Secret (Base32)&quot;,&quot;field_digits&quot;:&quot;Digits&quot;,&quot;field_period&quot;:&quot;Period&quot;,&quot;btn_save&quot;:&quot;Save&quot;,&quot;btn_cancel&quot;:&quot;Cancel&quot;,&quot;card_copy&quot;:&quot;Copy code&quot;,&quot;card_copied&quot;:&quot;Copied!&quot;,&quot;card_seconds&quot;:&quot;s&quot;,&quot;card_menu_rename&quot;:&quot;Rename&quot;,&quot;card_menu_delete&quot;:&quot;Delete&quot;,&quot;settings_title&quot;:&quot;Settings&quot;,&quot;settings_session_only&quot;:&quot;Stay unlocked for this session&quot;,&quot;settings_change_pw&quot;:&quot;Change master password&quot;,&quot;settings_delete_all&quot;:&quot;Delete all data&quot;,&quot;settings_revoke_consent&quot;:&quot;Revoke consent &amp; delete all data&quot;,&quot;pw_change_title&quot;:&quot;Change master password&quot;,&quot;pw_change_current&quot;:&quot;Current password&quot;,&quot;pw_change_new&quot;:&quot;New password&quot;,&quot;pw_change_confirm&quot;:&quot;Confirm new password&quot;,&quot;pw_change_btn&quot;:&quot;Save new password&quot;,&quot;pw_change_error_wrong&quot;:&quot;Current password is incorrect.&quot;,&quot;pw_change_error_mismatch&quot;:&quot;New passwords do not match.&quot;,&quot;confirm_yes&quot;:&quot;Yes, delete&quot;,&quot;confirm_no&quot;:&quot;Cancel&quot;,&quot;error_invalid_secret&quot;:&quot;Invalid Base32 secret. Please check your input.&quot;,&quot;error_qr_failed&quot;:&quot;Could not read a TOTP QR code from this image.&quot;,&quot;export_filename&quot;:&quot;totp-backup-{date}.json&quot;,&quot;import_pw_required&quot;:&quot;This backup is encrypted. Enter the master password used when exporting.&quot;,&quot;error_wrong_pw&quot;:&quot;Decryption failed - wrong password or corrupted backup.&quot;,&quot;lock_reset&quot;:&quot;Reset &amp; delete all data&quot;,&quot;lock_reset_confirm&quot;:&quot;This will permanently delete all accounts and settings. There is no recovery. Are you sure?&quot;}">
+    <div class="tp-wrap" id="tp-wrap">
 
         <div class="tp-hero">
             <h1>TOTP-Authenticator</h1>
@@ -2361,7 +2236,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
     'use strict';
     var _totp = window._totp;
 
-    var i18n = {};
+    var i18n = {"warning_title":"Security Notice","warning_body":"This tool stores TOTP secrets in your browser's IndexedDB - a local database that persists between sessions. All secrets are encrypted with AES-256-GCM using a master password you set. The password is never stored; only a cryptographic verifier is kept. For maximum security, download the offline version and run it from your local filesystem - no server involved at all. Set a master password below to continue.","warning_cancel":"Cancel","warning_download":"&#8681; Download offline version","warning_accept":"Accept & continue","warning_pw_label":"Set master password","warning_pw_confirm":"Confirm master password","setup_title":"Create your vault","setup_pw_label":"Master password","setup_pw_confirm_label":"Confirm password","setup_pw_mismatch":"Passwords do not match.","setup_btn":"Create vault","lock_title":"Unlock vault","lock_placeholder":"Master password","lock_btn":"Unlock","lock_error":"Wrong password. Please try again.","btn_add":"+ Add account","btn_settings":"Settings","btn_export":"Export","btn_import":"Import","empty_hint":"No accounts yet. Click \"+ Add account\" to get started.","add_title":"Add account","add_tab_qr":"QR code","add_tab_manual":"Manual entry","add_qr_drop":"Drop QR image here or click to select","add_qr_unsupported":"QR scanning is not supported in this browser. Please use manual entry.","field_issuer":"Service name","field_account":"Account / email","field_url":"Service URL (optional)","field_secret":"Secret (Base32)","field_digits":"Digits","field_period":"Period","btn_save":"Save","btn_cancel":"Cancel","card_copy":"Copy code","card_copied":"Copied!","card_seconds":"s","card_menu_rename":"Rename","card_menu_delete":"Delete","settings_title":"Settings","settings_session_only":"Stay unlocked for this session","settings_change_pw":"Change master password","settings_delete_all":"Delete all data","settings_revoke_consent":"Revoke consent & delete all data","pw_change_title":"Change master password","pw_change_current":"Current password","pw_change_new":"New password","pw_change_confirm":"Confirm new password","pw_change_btn":"Save new password","pw_change_error_wrong":"Current password is incorrect.","pw_change_error_mismatch":"New passwords do not match.","confirm_yes":"Yes, delete","confirm_no":"Cancel","error_invalid_secret":"Invalid Base32 secret. Please check your input.","error_qr_failed":"Could not read a TOTP QR code from this image.","export_filename":"totp-backup-{date}.json","import_pw_required":"This backup is encrypted. Enter the master password used when exporting.","error_wrong_pw":"Decryption failed - wrong password or corrupted backup.","lock_reset":"Reset & delete all data","lock_reset_confirm":"This will permanently delete all accounts and settings. There is no recovery. Are you sure?"};
     function t(k) { return i18n[k] || k; }
     _totp.t = t;
 
@@ -2912,11 +2787,6 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
     function init() {
         var wrap = document.getElementById('tp-wrap');
         if (!wrap) return;
-        try { i18n = JSON.parse(wrap.getAttribute('data-i18n') || '{}'); } catch (e) {}
-        wrap.addEventListener('i18nUpdate', function () {
-            try { i18n = JSON.parse(wrap.getAttribute('data-i18n') || '{}'); } catch (e) {}
-            if (accounts.length) _totp.renderGrid();
-        });
 
         initWarningModal();
         initSetupScreen();
