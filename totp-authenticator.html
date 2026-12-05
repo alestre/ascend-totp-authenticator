@@ -1965,6 +1965,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
     var _totp = window._totp;
 
     var B32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    var HASHES = { SHA1: 'SHA-1', SHA256: 'SHA-256', SHA512: 'SHA-512' };
 
     _totp.base32Decode = function (str) {
         str = str.replace(/\s/g, '').toUpperCase().replace(/=+$/, '');
@@ -1979,9 +1980,10 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
         return new Uint8Array(out);
     };
 
-    _totp.generateCode = function (secretBase32, digits, period) {
+    _totp.generateCode = function (secretBase32, digits, period, algorithm) {
         digits = digits || 6;
         period = period || 30;
+        var hash = HASHES[algorithm] || 'SHA-1';
         var counter = Math.floor(Date.now() / 1000 / period);
         var counterBuf = new ArrayBuffer(8);
         var dv = new DataView(counterBuf);
@@ -1994,12 +1996,12 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
         catch (e) { return Promise.reject(e); }
 
         return crypto.subtle.importKey(
-            'raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+            'raw', keyBytes, { name: 'HMAC', hash: hash }, false, ['sign']
         ).then(function (key) {
             return crypto.subtle.sign('HMAC', key, counterBuf);
         }).then(function (sig) {
             var sigBytes = new Uint8Array(sig);
-            var offset = sigBytes[19] & 0x0F;
+            var offset = sigBytes[sigBytes.length - 1] & 0x0F;
             var code = (
                 ((sigBytes[offset]     & 0x7F) << 24) |
                 ((sigBytes[offset + 1] & 0xFF) << 16) |
@@ -2236,7 +2238,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
     'use strict';
     var _totp = window._totp;
 
-    var i18n = {"warning_title":"Security Notice","warning_body":"This tool stores TOTP secrets in your browser's IndexedDB - a local database that persists between sessions. All secrets are encrypted with AES-256-GCM using a master password you set. The password is never stored; only a cryptographic verifier is kept. For maximum security, download the offline version and run it from your local filesystem - no server involved at all. Set a master password below to continue.","warning_cancel":"Cancel","warning_download":"&#8681; Download offline version","warning_accept":"Accept & continue","warning_pw_label":"Set master password","warning_pw_confirm":"Confirm master password","setup_title":"Create your vault","setup_pw_label":"Master password","setup_pw_confirm_label":"Confirm password","setup_pw_mismatch":"Passwords do not match.","setup_btn":"Create vault","lock_title":"Unlock vault","lock_placeholder":"Master password","lock_btn":"Unlock","lock_error":"Wrong password. Please try again.","btn_add":"+ Add account","btn_settings":"Settings","btn_export":"Export","btn_import":"Import","empty_hint":"No accounts yet. Click \"+ Add account\" to get started.","add_title":"Add account","add_tab_qr":"QR code","add_tab_manual":"Manual entry","add_qr_drop":"Drop QR image here or click to select","add_qr_unsupported":"QR scanning is not supported in this browser. Please use manual entry.","field_issuer":"Service name","field_account":"Account / email","field_url":"Service URL (optional)","field_secret":"Secret (Base32)","field_digits":"Digits","field_period":"Period","btn_save":"Save","btn_cancel":"Cancel","card_copy":"Copy code","card_copied":"Copied!","card_seconds":"s","card_menu_rename":"Rename","card_menu_delete":"Delete","settings_title":"Settings","settings_session_only":"Stay unlocked for this session","settings_change_pw":"Change master password","settings_delete_all":"Delete all data","settings_revoke_consent":"Revoke consent & delete all data","pw_change_title":"Change master password","pw_change_current":"Current password","pw_change_new":"New password","pw_change_confirm":"Confirm new password","pw_change_btn":"Save new password","pw_change_error_wrong":"Current password is incorrect.","pw_change_error_mismatch":"New passwords do not match.","confirm_yes":"Yes, delete","confirm_no":"Cancel","error_invalid_secret":"Invalid Base32 secret. Please check your input.","error_qr_failed":"Could not read a TOTP QR code from this image.","export_filename":"totp-backup-{date}.json","import_pw_required":"This backup is encrypted. Enter the master password used when exporting.","error_wrong_pw":"Decryption failed - wrong password or corrupted backup.","lock_reset":"Reset & delete all data","lock_reset_confirm":"This will permanently delete all accounts and settings. There is no recovery. Are you sure?"};
+    var i18n = {"warning_title":"Security Notice","warning_body":"This tool stores TOTP secrets in your browser's IndexedDB - a local database that persists between sessions. All secrets are encrypted with AES-256-GCM using a master password you set. The password is never stored; only a cryptographic verifier is kept. For maximum security, download the offline version and run it from your local filesystem - no server involved at all. Set a master password below to continue.","warning_cancel":"Cancel","warning_download":"&#8681; Download offline version","warning_accept":"Accept & continue","warning_pw_label":"Set master password","warning_pw_confirm":"Confirm master password","setup_title":"Create your vault","setup_pw_label":"Master password","setup_pw_confirm_label":"Confirm password","setup_pw_mismatch":"Passwords do not match.","setup_btn":"Create vault","lock_title":"Unlock vault","lock_placeholder":"Master password","lock_btn":"Unlock","lock_error":"Wrong password. Please try again.","btn_add":"+ Add account","btn_settings":"Settings","btn_export":"Export","btn_import":"Import","empty_hint":"No accounts yet. Click \"+ Add account\" to get started.","add_title":"Add account","add_tab_qr":"QR code","add_tab_manual":"Manual entry","add_qr_drop":"Drop QR image here or click to select","add_qr_unsupported":"QR scanning is not supported in this browser. Please use manual entry.","field_issuer":"Service name","field_account":"Account / email","field_url":"Service URL (optional)","field_secret":"Secret (Base32)","field_digits":"Digits","field_period":"Period","btn_save":"Save","btn_cancel":"Cancel","card_copy":"Copy code","card_copied":"Copied!","card_seconds":"s","card_menu_rename":"Rename","card_menu_delete":"Delete","settings_title":"Settings","settings_session_only":"Stay unlocked for this session","settings_change_pw":"Change master password","settings_delete_all":"Delete all data","settings_revoke_consent":"Revoke consent & delete all data","pw_change_title":"Change master password","pw_change_current":"Current password","pw_change_new":"New password","pw_change_confirm":"Confirm new password","pw_change_btn":"Save new password","pw_change_error_wrong":"Current password is incorrect.","pw_change_error_mismatch":"New passwords do not match.","confirm_yes":"Yes, delete","confirm_no":"Cancel","error_invalid_secret":"Invalid Base32 secret. Please check your input.","error_qr_failed":"Could not read a TOTP QR code from this image.","export_filename":"totp-backup-{date}.json","import_pw_required":"This backup is encrypted. Enter the master password used when exporting.","error_wrong_pw":"Decryption failed - wrong password or corrupted backup.","import_error":"This backup file could not be read.","lock_reset":"Reset & delete all data","lock_reset_confirm":"This will permanently delete all accounts and settings. There is no recovery. Are you sure?"};
     function t(k) { return i18n[k] || k; }
     _totp.t = t;
 
@@ -2330,7 +2332,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
         accounts.forEach(function (acc) {
             var card = document.querySelector('.tp-card[data-id="' + acc.id + '"]');
             if (!card) return;
-            _totp.generateCode(acc.secret, acc.digits, acc.period).then(function (code) {
+            _totp.generateCode(acc.secret, acc.digits, acc.period, acc.algorithm).then(function (code) {
                 var el = card.querySelector('.tp-card-code[data-id="' + acc.id + '"]');
                 if (el) el.textContent = code.slice(0, Math.floor(code.length / 2)) + ' ' + code.slice(Math.floor(code.length / 2));
             }).catch(function () {});
@@ -2349,7 +2351,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
                 if (!card) return;
                 if (slot !== lastSlot[acc.id]) {
                     lastSlot[acc.id] = slot;
-                    _totp.generateCode(acc.secret, acc.digits, acc.period).then(function (code) {
+                    _totp.generateCode(acc.secret, acc.digits, acc.period, acc.algorithm).then(function (code) {
                         var el = card.querySelector('.tp-card-code[data-id="' + acc.id + '"]');
                         if (el) el.textContent = code.slice(0, Math.floor(code.length / 2)) + ' ' + code.slice(Math.floor(code.length / 2));
                     }).catch(function () {});
@@ -2525,6 +2527,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
 
         document.getElementById('tp-add-btn').addEventListener('click', function () {
             document.getElementById('tp-add-form').reset();
+            pendingAlgorithm = 'SHA1';
             hideError('tp-add-error');
             openModal('tp-add-modal');
         });
@@ -2567,30 +2570,53 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
             var issuer  = params.get('issuer') || '';
             var account = label.includes(':') ? label.split(':')[1].trim() : label;
             if (!issuer && label.includes(':')) issuer = label.split(':')[0].trim();
+            var algorithm = (params.get('algorithm') || 'SHA1').toUpperCase();
+            if (['SHA1', 'SHA256', 'SHA512'].indexOf(algorithm) === -1) return null;
             return {
-                issuer:  issuer,
-                name:    account,
-                secret:  secret,
-                digits:  parseInt(params.get('digits') || '6', 10),
-                period:  parseInt(params.get('period') || '30', 10)
+                issuer:    issuer,
+                name:      account,
+                secret:    secret,
+                digits:    parseInt(params.get('digits') || '6', 10) || 6,
+                period:    parseInt(params.get('period') || '30', 10) || 30,
+                algorithm: algorithm
             };
         } catch (e) { return null; }
+    }
+
+    // The algorithm of a scanned account is kept until the form is saved or reopened
+    var pendingAlgorithm = 'SHA1';
+
+    // Checks the radio with this value, adding it first when the form does not offer it
+    function checkRadio(name, value, label) {
+        var radio = document.querySelector('[name=' + name + '][value="' + value + '"]');
+        if (!radio) {
+            var row = document.querySelector('[name=' + name + ']').closest('.tp-radio-row');
+            var wrap = document.createElement('label');
+            radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = name;
+            radio.value = String(value);
+            wrap.appendChild(radio);
+            wrap.appendChild(document.createTextNode(' ' + label));
+            row.appendChild(wrap);
+        }
+        radio.checked = true;
     }
 
     function fillAddForm(data) {
         document.getElementById('tp-f-issuer').value  = data.issuer  || '';
         document.getElementById('tp-f-account').value = data.name    || '';
         document.getElementById('tp-f-secret').value  = data.secret  || '';
-        var digitsRadio = document.querySelector('[name=tp-digits][value="' + (data.digits || 6) + '"]');
-        var periodRadio = document.querySelector('[name=tp-period][value="' + (data.period || 30) + '"]');
-        if (digitsRadio) digitsRadio.checked = true;
-        if (periodRadio) periodRadio.checked = true;
+        checkRadio('tp-digits', data.digits || 6, String(data.digits || 6));
+        checkRadio('tp-period', data.period || 30, (data.period || 30) + 's');
+        pendingAlgorithm = data.algorithm || 'SHA1';
     }
 
     function saveAccount(e) {
         e.preventDefault();
         hideError('tp-add-error');
         var secret = document.getElementById('tp-f-secret').value.replace(/\s/g, '').toUpperCase();
+        if (!secret) { showError('tp-add-error', t('error_invalid_secret')); return; }
         try { _totp.base32Decode(secret); } catch (ex) {
             showError('tp-add-error', t('error_invalid_secret'));
             return;
@@ -2600,6 +2626,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
             name:    document.getElementById('tp-f-account').value.trim(),
             url:     document.getElementById('tp-f-url').value.trim(),
             secret:  secret,
+            algorithm: pendingAlgorithm,
             digits:  parseInt(document.querySelector('[name=tp-digits]:checked').value, 10),
             period:  parseInt(document.querySelector('[name=tp-period]:checked').value, 10)
         };
@@ -2855,7 +2882,7 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
                     encrypted: true,
                     salt:      auth ? auth.salt : null,
                     accounts:  rows.map(function (r) {
-                        return { issuer: r.issuer, name: r.name, url: r.url || '', secret: r.secret, digits: r.digits, period: r.period };
+                        return { issuer: r.issuer, name: r.name, url: r.url || '', secret: r.secret, algorithm: r.algorithm || 'SHA1', digits: r.digits, period: r.period };
                     })
                 };
                 var blob     = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2874,15 +2901,15 @@ button.donate-link { cursor: pointer; font-family: var(--font-family); backgroun
         var reader = new FileReader();
         reader.onload = function (e) {
             var payload;
-            try { payload = JSON.parse(e.target.result); } catch (ex) { return; }
-            if (!payload || !Array.isArray(payload.accounts)) return;
+            try { payload = JSON.parse(e.target.result); } catch (ex) { alert(_totp.t('import_error')); return; }
+            if (!payload || !Array.isArray(payload.accounts)) { alert(_totp.t('import_error')); return; }
 
             function storeAll(rows) {
                 var chain = Promise.resolve();
                 rows.forEach(function (acc) {
                     chain = chain.then(function () {
                         return _totp.encryptText(acc.secret, _totp.masterKey).then(function (enc) {
-                            return _totp.dbAdd({ issuer: acc.issuer, name: acc.name, url: acc.url || '', secret: enc, digits: acc.digits, period: acc.period });
+                            return _totp.dbAdd({ issuer: acc.issuer, name: acc.name, url: acc.url || '', secret: enc, algorithm: acc.algorithm || 'SHA1', digits: acc.digits, period: acc.period });
                         });
                     });
                 });
